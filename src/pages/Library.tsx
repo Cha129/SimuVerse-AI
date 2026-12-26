@@ -62,16 +62,16 @@ export default function Library() {
   const hasFilters = query.trim().length > 0 || difficulty !== 'all' || category !== 'all';
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto max-w-[1480px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div>
           <p className="eyebrow">Simulation library</p>
-          <h1 className="mt-2 font-display font-semibold tracking-tight text-[color:rgb(var(--ui-ink))] ui-heading">Choose a laboratory.</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[color:rgb(var(--ui-copy))]">
+          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Choose a laboratory.</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300">
             Every card below is a working, tested experiment. {simulations.length} simulations are available across Physics, Mathematics and Artificial Intelligence. Computer Science and Chemistry are shown as roadmap categories only — no placeholder experiments are labelled as available.
           </p>
         </div>
-        <Link to="/demo" className="btn-secondary shrink-0 px-4 py-2.5 text-[13px]">
+        <Link to="/demo" className="btn-secondary shrink-0 px-4 py-2.5 text-[12.5px]">
           <Presentation className="h-4 w-4" aria-hidden="true" />
           Try a guided competition demo
         </Link>
@@ -82,7 +82,7 @@ export default function Library() {
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by subject category">
             <button type="button" className={cn('chip', category === 'all' && 'chip-active')} aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
               All labs
-              <span className="font-mono text-xs opacity-70">{counts.all}</span>
+              <span className="font-mono text-[9.5px] opacity-70">{counts.all}</span>
             </button>
             {CATEGORIES.map((c) => (
               <button
@@ -94,13 +94,13 @@ export default function Library() {
               >
                 <SimIcon name={c.icon} className="h-3.5 w-3.5" />
                 {c.label}
-                <span className="font-mono text-xs opacity-70">{counts[c.id]}</span>
+                <span className="font-mono text-[9.5px] opacity-70">{counts[c.id]}</span>
               </button>
             ))}
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[color:rgb(var(--ui-muted)/0.88)]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted/70" aria-hidden="true" />
               <label htmlFor="library-search" className="sr-only">
                 Search simulations
               </label>
@@ -113,7 +113,7 @@ export default function Library() {
                 className="field h-9 w-full py-2 pl-9 pr-8 text-[12px] sm:w-64"
               />
               {query ? (
-                <button type="button" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[color:rgb(var(--ui-muted))] hover:text-[color:rgb(var(--ui-ink))]" onClick={() => setQuery('')} aria-label="Clear search">
+                <button type="button" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink" onClick={() => setQuery('')} aria-label="Clear search">
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               ) : null}
@@ -128,11 +128,11 @@ export default function Library() {
                 onChange={(e) => setDifficulty(e.target.value as Difficulty | 'all')}
                 className="field h-9 cursor-pointer py-1.5 text-[12px] sm:w-36"
               >
-                <option value="all" className="bg-[color:rgb(var(--ui-panel))]">
+                <option value="all" className="bg-[#0b1322]">
                   All difficulties
                 </option>
                 {ALL_DIFFICULTIES.map((d) => (
-                  <option key={d} value={d} className="bg-[color:rgb(var(--ui-panel))]">
+                  <option key={d} value={d} className="bg-[#0b1322]">
                     {DIFFICULTY_LABELS[d]}
                   </option>
                 ))}
@@ -141,16 +141,16 @@ export default function Library() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[color:rgb(var(--ui-muted))]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-muted">
           <span aria-live="polite">
-            Showing <span className="font-semibold text-[color:rgb(var(--ui-copy))]">{filtered.length}</span> of {simulations.length} implemented simulation{simulations.length === 1 ? '' : 's'}
+            Showing <span className="font-semibold text-slate-200">{filtered.length}</span> of {simulations.length} implemented simulation{simulations.length === 1 ? '' : 's'}
             {activeCategory ? ` in ${activeCategory.label}` : ''}
             {query.trim() ? ` matching “${query.trim().slice(0, 40)}”` : ''}.
           </span>
           {hasFilters ? (
             <button
               type="button"
-              className="text-[13px] font-medium text-[color:rgb(var(--ui-accent))] hover:text-[color:rgb(var(--ui-accent))]"
+              className="text-[11.5px] font-medium text-accent hover:text-[#67e8f9]"
               onClick={() => {
                 setQuery('');
                 setDifficulty('all');
@@ -164,29 +164,29 @@ export default function Library() {
       </div>
 
       {filtered.length > 0 ? (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((sim) => (
             <SimulationCard key={sim.id} sim={sim} />
           ))}
         </div>
       ) : (
         <div className="glass mt-6 flex flex-col items-center px-6 py-14 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-lg border border-[color:rgb(var(--ui-line)/0.9)] bg-[color:rgb(var(--ui-ink)/0.03)] text-[color:rgb(var(--ui-muted))]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-muted">
             {activeCategory ? <SimIcon name={activeCategory.icon} className="h-5 w-5" /> : <Search className="h-5 w-5" aria-hidden="true" />}
           </span>
-          <h2 className="mt-4 font-display text-xl font-semibold text-[color:rgb(var(--ui-ink))]">
+          <h2 className="mt-4 font-display text-xl font-semibold text-ink">
             {activeCategory && counts[activeCategory.id] === 0
               ? `No ${activeCategory.label} simulations are available yet`
               : 'No simulations match these filters'}
           </h2>
-          <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">
+          <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-muted">
             {activeCategory && counts[activeCategory.id] === 0
               ? `${activeCategory.label} laboratories are on the roadmap. SimuVerse AI does not list unfinished or placeholder experiments as available. The ${simulations.length} live simulations are in Physics, Mathematics and Artificial Intelligence.`
               : 'Try a broader search term, another difficulty, or clear the category filter to see all implemented experiments.'}
           </p>
           <button
             type="button"
-            className="btn-secondary mt-5 px-4 py-2 text-[13px]"
+            className="btn-secondary mt-5 px-4 py-2 text-[12.5px]"
             onClick={() => {
               setQuery('');
               setDifficulty('all');
@@ -203,34 +203,34 @@ export default function Library() {
 
 function SimulationCard({ sim }: { sim: RegisteredSimulation }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] transition-colors duration-200 hover:border-[color:rgb(var(--ui-line))] hover:bg-[color:rgb(var(--ui-panel))]">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-card/65 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.14] hover:bg-card">
       <div className="relative p-3 pb-0">
         <MiniPreview meta={sim} aspect="video" className="rounded-xl" />
-        <span className={cn('absolute right-5 top-5 rounded-full border px-2 py-0.5 text-xs font-semibold', difficultyTone[sim.difficulty])}>
+        <span className={cn('absolute right-5 top-5 rounded-full border px-2 py-0.5 text-[9.5px] font-semibold', difficultyTone[sim.difficulty])}>
           {DIFFICULTY_LABELS[sim.difficulty]}
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4 pt-3.5">
-        <div className="flex items-center gap-2 text-xs font-medium">
-          <span className="inline-flex items-center gap-1.5 text-[color:rgb(var(--ui-accent))]">
+        <div className="flex items-center gap-2 text-[10.5px] font-medium">
+          <span className="inline-flex items-center gap-1.5 text-accent">
             <SimIcon name={sim.icon} className="h-3.5 w-3.5" />
             {sim.category === 'artificial-intelligence' ? 'Artificial Intelligence' : sim.category === 'mathematics' ? 'Mathematics' : 'Physics'}
           </span>
-          <span className="text-[color:rgb(var(--ui-muted)/0.88)]" aria-hidden="true">
+          <span className="text-muted/40" aria-hidden="true">
             ·
           </span>
-          <span className="text-[color:rgb(var(--ui-muted)/0.88)]">{sim.playbackMode === 'static' ? 'Instant response' : sim.playbackMode === 'time' ? 'Real-time animation' : 'Animated run'}</span>
+          <span className="text-muted/80">{sim.playbackMode === 'static' ? 'Instant response' : sim.playbackMode === 'time' ? 'Real-time animation' : 'Animated run'}</span>
         </div>
-        <h2 className="mt-2 font-display text-xl font-semibold text-[color:rgb(var(--ui-ink))]">{sim.title}</h2>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">{sim.description}</p>
+        <h2 className="mt-2 font-display text-xl font-semibold text-ink">{sim.title}</h2>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{sim.description}</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {sim.tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="rounded-md border border-[color:rgb(var(--ui-line)/0.54)] bg-[color:rgb(var(--ui-ink)/0.025)] px-2 py-0.5 text-xs text-[color:rgb(var(--ui-muted)/0.88)]">
+            <span key={tag} className="rounded-md border border-white/[0.06] bg-white/[0.025] px-2 py-0.5 text-[10px] text-muted/85">
               {tag}
             </span>
           ))}
         </div>
-        <div className="mt-4 flex items-center gap-2 border-t border-[color:rgb(var(--ui-line)/0.54)] pt-3.5">
+        <div className="mt-4 flex items-center gap-2 border-t border-white/[0.06] pt-3.5">
           <Link to={`/lab/${sim.id}`} className="btn-primary flex-1 px-3 py-2 text-[12px]">
             Launch Simulation
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -238,7 +238,7 @@ function SimulationCard({ sim }: { sim: RegisteredSimulation }) {
           {sim.compare.enabled ? (
             <Link
               to={`/compare/${sim.id}`}
-              className="btn-secondary px-3 py-2 text-[13px]"
+              className="btn-secondary px-3 py-2 text-[11.5px]"
               aria-label={`Compare two configurations of ${sim.title}`}
               title="Open comparison mode"
             >

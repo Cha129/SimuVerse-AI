@@ -18,14 +18,13 @@ function mergeSeries(graph: GraphSpec): Row[] {
   const rows = new Map<number, Row>();
   for (const series of graph.series) {
     for (const pt of series.data) {
-      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) continue;
-      if (graph.yCap !== undefined && Math.abs(pt.y) > graph.yCap) continue;
+      if (!Number.isFinite(pt.x)) continue;
       let row = rows.get(pt.x);
       if (!row) {
         row = { x: pt.x };
         rows.set(pt.x, row);
       }
-      row[series.name] = pt.y;
+      row[series.name] = Number.isFinite(pt.y) && (graph.yCap === undefined || Math.abs(pt.y) <= graph.yCap) ? pt.y : null;
     }
   }
   return [...rows.values()].sort((a, b) => (a.x as number) - (b.x as number));
@@ -52,15 +51,15 @@ function tooltipFormat(value: number | string): string {
 
 function GraphCard({ graph, height, single }: { graph: GraphSpec; height: number; single: boolean }) {
   const data = useMemo(() => mergeSeries(graph), [graph]);
-  const hasSeries = graph.series.length > 0 && data.length > 0;
+  const hasSeries = data.some((row) => graph.series.some((series) => typeof row[series.name] === 'number'));
   return (
     <figure className="glass-soft min-w-0 p-4">
       <figcaption className="mb-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="font-display text-sm font-semibold text-[color:rgb(var(--ui-ink))]">{graph.title}</h3>
+          <h3 className="font-display text-sm font-semibold text-ink">{graph.title}</h3>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
             {graph.series.map((s) => (
-              <span key={s.name} className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:rgb(var(--ui-muted))]">
+              <span key={s.name} className="inline-flex items-center gap-1.5 text-[10px] font-medium text-muted">
                 <span
                   className="inline-block h-[2px] w-4 rounded-full"
                   style={{
@@ -73,7 +72,7 @@ function GraphCard({ graph, height, single }: { graph: GraphSpec; height: number
             ))}
           </div>
         </div>
-        {graph.description ? <p className="mt-1.5 text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">{graph.description}</p> : null}
+        {graph.description ? <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">{graph.description}</p> : null}
       </figcaption>
       {hasSeries ? (
         <div style={{ width: '100%', height }} role="img" aria-label={`${graph.title}. ${graph.description ?? ''} Series: ${graph.series.map((s) => s.name).join(', ')}.`}>
@@ -142,9 +141,9 @@ function GraphCard({ graph, height, single }: { graph: GraphSpec; height: number
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="flex h-32 items-center justify-center text-xs text-[color:rgb(var(--ui-muted))]">No plottable data in the current view.</div>
+        <div className="flex h-32 items-center justify-center text-xs text-muted">No plottable data in the current view.</div>
       )}
-      <div className="mt-1 flex justify-between px-1 text-xs text-[color:rgb(var(--ui-muted)/0.88)]">
+      <div className="mt-1 flex justify-between px-1 text-[10px] text-muted/70">
         <span>{graph.xLabel}</span>
         <span>{graph.yLabel}</span>
       </div>

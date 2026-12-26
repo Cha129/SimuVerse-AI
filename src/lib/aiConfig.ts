@@ -19,7 +19,7 @@ export const aiDraftSchema = z
     simulationId: z.string().max(64).nullable().optional(),
     title: z.string().max(200).optional(),
     description: z.string().max(900).optional(),
-    parameters: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
+    parameters: z.record(z.union([z.number(), z.string(), z.boolean()])).optional(),
     difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
     learningObjectives: z.array(z.string().max(300)).max(6).optional(),
     predictionQuestion: z.string().max(400).optional(),

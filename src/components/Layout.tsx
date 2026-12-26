@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <span className="ui-mark relative flex h-9 w-9 shrink-0 items-center justify-center">
+      <span className="relative flex h-9 w-9 items-center justify-center">
         <svg viewBox="0 0 40 40" className="h-9 w-9" role="img" aria-label="SimuVerse AI logo">
           <defs>
             <linearGradient id="sv-logo-grad" x1="0" y1="0" x2="1" y2="1">
@@ -34,10 +34,10 @@ export function Logo({ className }: { className?: string }) {
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[17px] font-bold tracking-tight text-[color:rgb(var(--ui-ink))]">
-          SimuVerse <span className="text-[color:rgb(var(--ui-accent))]">AI</span>
+        <span className="font-display text-[17px] font-bold tracking-tight text-ink">
+          SimuVerse <span className="text-accent">AI</span>
         </span>
-        <span className="ui-caption mt-1 hidden sm:block">Virtual STEM laboratory</span>
+        <span className="mt-1 hidden font-mono text-[8.5px] uppercase tracking-[0.2em] text-muted/80 sm:block">Virtual STEM laboratory</span>
       </span>
     </span>
   );
@@ -59,17 +59,17 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main-content"
-        className="sr-only z-[100] rounded-lg bg-[color:rgb(var(--ui-accent))] px-4 py-2 text-sm font-semibold text-[color:rgb(var(--ui-recess))] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[100] rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-night focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to main content
       </a>
-      <header className="ui-chrome sticky top-0 z-50 border-b">
-        <div className="ui-topbar ui-gutter mx-auto flex max-w-[1440px] items-center justify-between gap-2 sm:gap-4">
-          <Link to="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:rgb(var(--ui-accent)/0.7)]" aria-label="SimuVerse AI home">
+      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#080d18]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1480px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70" aria-label="SimuVerse AI home">
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
@@ -77,14 +77,14 @@ export function Layout() {
                 className={({ isActive }) =>
                   cn(
                     'relative rounded-lg px-3 py-2 text-[13px] font-medium transition-colors',
-                    isActive ? 'bg-[color:rgb(var(--ui-ink)/0.05)] text-[color:rgb(var(--ui-ink))]' : 'text-[color:rgb(var(--ui-muted))] hover:bg-[color:rgb(var(--ui-ink)/0.035)] hover:text-[color:rgb(var(--ui-ink))]',
+                    isActive ? 'bg-white/[0.05] text-ink' : 'text-muted hover:bg-white/[0.035] hover:text-ink',
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
                     {item.label}
-                    {isActive ? <span className="absolute inset-x-2 bottom-0 h-px bg-[color:rgb(var(--ui-accent))]" aria-hidden="true" /> : null}
+                    {isActive ? <span className="absolute inset-x-3 -bottom-[13px] h-px bg-accent" aria-hidden="true" /> : null}
                   </>
                 )}
               </NavLink>
@@ -92,7 +92,7 @@ export function Layout() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link to="/about#ai" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:rgb(var(--ui-accent)/0.7)]" aria-label="About AI modes">
+            <Link to="/about#ai" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70" aria-label="About AI modes">
               <ModeBadge />
             </Link>
             <button
@@ -109,7 +109,7 @@ export function Layout() {
         </div>
 
         {menuOpen ? (
-          <nav id="mobile-nav" className="border-t border-[color:rgb(var(--ui-line)/0.54)] bg-[color:rgb(var(--ui-panel))] px-4 py-3 lg:hidden" aria-label="Mobile">
+          <nav id="mobile-nav" className="border-t border-white/[0.06] bg-[#080d18]/97 px-4 py-3 lg:hidden" aria-label="Mobile">
             <ul className="space-y-1">
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
@@ -118,7 +118,7 @@ export function Layout() {
                     className={({ isActive }) =>
                       cn(
                         'block rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                        isActive ? 'bg-[color:rgb(var(--ui-accent)/0.1)] text-[color:rgb(var(--ui-accent))]' : 'text-[color:rgb(var(--ui-copy))] hover:bg-[color:rgb(var(--ui-ink)/0.04)] hover:text-[color:rgb(var(--ui-ink))]',
+                        isActive ? 'bg-accent/10 text-accent' : 'text-slate-300 hover:bg-white/[0.04] hover:text-ink',
                       )
                     }
                   >
@@ -137,20 +137,20 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="ui-chrome mt-10 border-t">
-        <div className="ui-gutter mx-auto grid max-w-[1440px] gap-6 py-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
+      <footer className="mt-16 border-t border-white/[0.06] bg-[#060a12]/70">
+        <div className="mx-auto grid max-w-[1480px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr] lg:px-8">
           <div>
             <Logo />
-            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">
+            <p className="mt-4 max-w-xs text-[12.5px] leading-relaxed text-muted">
               Don’t just learn concepts. Experience them. A virtual STEM laboratory where the mathematics is real, the visuals are live, and every explanation is grounded in computed measurements.
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold text-[color:rgb(var(--ui-muted)/0.88)]">Explore</p>
-            <ul className="mt-3 space-y-2 text-[13px] text-[color:rgb(var(--ui-muted))]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted/60">Explore</p>
+            <ul className="mt-3 space-y-2 text-[12.5px] text-muted">
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
-                  <Link to={item.to} className="transition-colors hover:text-[color:rgb(var(--ui-ink))]">
+                  <Link to={item.to} className="transition-colors hover:text-ink">
                     {item.label}
                   </Link>
                 </li>
@@ -158,43 +158,43 @@ export function Layout() {
             </ul>
           </div>
           <div>
-            <p className="text-xs font-semibold text-[color:rgb(var(--ui-muted)/0.88)]">Learn</p>
-            <ul className="mt-3 space-y-2 text-[13px] text-[color:rgb(var(--ui-muted))]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted/60">Learn</p>
+            <ul className="mt-3 space-y-2 text-[12.5px] text-muted">
               <li>
-                <Link to="/about#architecture" className="transition-colors hover:text-[color:rgb(var(--ui-ink))]">
+                <Link to="/about#architecture" className="transition-colors hover:text-ink">
                   How it works
                 </Link>
               </li>
               <li>
-                <Link to="/about#accuracy" className="transition-colors hover:text-[color:rgb(var(--ui-ink))]">
+                <Link to="/about#accuracy" className="transition-colors hover:text-ink">
                   Accuracy &amp; assumptions
                 </Link>
               </li>
               <li>
-                <Link to="/about#ai" className="transition-colors hover:text-[color:rgb(var(--ui-ink))]">
+                <Link to="/about#ai" className="transition-colors hover:text-ink">
                   Live AI vs Demo Mode
                 </Link>
               </li>
               <li>
-                <Link to="/about#limitations" className="transition-colors hover:text-[color:rgb(var(--ui-ink))]">
+                <Link to="/about#limitations" className="transition-colors hover:text-ink">
                   Known limitations
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <p className="text-xs font-semibold text-[color:rgb(var(--ui-muted)/0.88)]">Inside the lab</p>
-            <ul className="mt-3 space-y-2 text-[13px] text-[color:rgb(var(--ui-muted))]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted/60">Inside the lab</p>
+            <ul className="mt-3 space-y-2 text-[12.5px] text-muted">
               <li>{simulations.length} implemented simulations</li>
               <li>Unit-tested mathematical engines</li>
               <li>No account required</li>
               <li>Saved experiments stay in this browser</li>
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-[color:rgb(var(--ui-muted)/0.88)]">No fabricated testimonials, user counts or performance statistics anywhere in this product.</p>
+            <p className="mt-4 text-[11px] leading-relaxed text-muted/60">No fabricated testimonials, user counts or performance statistics anywhere in this product.</p>
           </div>
         </div>
-        <div className="border-t border-[color:rgb(var(--ui-line)/0.45)] px-4 py-4 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-2 text-xs text-[color:rgb(var(--ui-muted)/0.88)] sm:flex-row">
+        <div className="border-t border-white/[0.05] px-4 py-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1480px] flex-col justify-between gap-2 text-[11px] text-muted/60 sm:flex-row">
             <span>© {new Date().getFullYear()} SimuVerse AI · Built for scientific inquiry.</span>
             <span className="font-mono">Physics · Mathematics · Artificial Intelligence</span>
           </div>

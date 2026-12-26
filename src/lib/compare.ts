@@ -52,28 +52,29 @@ export function compareResults(
       const t0A = 2 * Math.PI * Math.sqrt(p(a, 'length') / p(a, 'gravity'));
       const t0B = 2 * Math.PI * Math.sqrt(p(b, 'length') / p(b, 'gravity'));
       const bullets: string[] = [];
-      let headline = `Measured period: A = ${fmt(tA ?? 0, 3)} s, B = ${fmt(tB ?? 0, 3)} s.`;
+      let headline = `Measured period: A = ${text(resA, 'Measured period')}, B = ${text(resB, 'Measured period')}.`;
       if (tA && tB) {
         const ratio = tB / tA;
         headline += ` B’s period is ${fmt(ratio, 3)}× A’s.`;
         bullets.push(
           `The measured period ratio (B/A) is ${fmt(ratio, 3)}. The small-angle estimate 2π√(L/g) for the same two settings gives ${fmt(t0A, 3)} s vs ${fmt(t0B, 3)} s, a ratio of ${fmt(t0B / t0A, 3)}.`,
         );
-        const sameLength = Math.abs(p(a, 'length') - p(b, 'length')) < 1e-9;
-        const sameAngle = Math.abs(p(a, 'initialAngle') - p(b, 'initialAngle')) < 1e-9;
-        if (sameLength && !sameAngle) {
-          bullets.push('Both sides use the same length, but different release angles. The nonlinear period lengthens with amplitude, so the angle difference shifts the periods beyond the √(L/g) effect.');
-        } else if (sameLength && sameAngle) {
-          bullets.push(`Length and release angle match, so the difference comes from gravity: g = ${fmt(p(a, 'gravity'), 2)} m/s² (A) vs ${fmt(p(b, 'gravity'), 2)} m/s² (B). Since T ∝ 1/√g, the predicted ratio is √(g_A/g_B) = ${fmt(Math.sqrt(p(a, 'gravity') / p(b, 'gravity')), 3)}.`);
-        } else {
-          bullets.push('Length, gravity and release angle all feed the period: T grows with √L, falls with √g, and lengthens slightly with release angle. Compare the measured ratio with the small-angle estimate above to see the nonlinear contribution.');
-        }
+        const sameLength = a.length === b.length;
+        const sameAngle = a.initialAngle === b.initialAngle;
+        const sameGravity = a.gravity === b.gravity;
         const dampA = p(a, 'damping');
         const dampB = p(b, 'damping');
+        if (sameLength && sameGravity && !sameAngle && dampA === 0 && dampB === 0) {
+          bullets.push('Length and gravity match and there is no damping. The nonlinear period lengthens with release angle.');
+        } else if (sameLength && sameAngle && !sameGravity && dampA === 0 && dampB === 0) {
+          bullets.push(`Length and release angle match and there is no damping. At fixed amplitude, T ∝ 1/√g, giving a period ratio √(g_A/g_B) = ${fmt(Math.sqrt(p(a, 'gravity') / p(b, 'gravity')), 3)}.`);
+        } else {
+          bullets.push('The undamped period increases with length and release angle and decreases with gravity. The small-angle estimate does not account for finite release angle or damping.');
+        }
         if (dampA !== dampB) {
           bullets.push(`Damping differs: ${fmt(dampA, 2)} s⁻¹ (A) vs ${fmt(dampB, 2)} s⁻¹ (B). Energy retained after the run is ${text(resA, 'Energy retained')} for A and ${text(resB, 'Energy retained')} for B.`);
         }
-        bullets.push(`Amplitude correction from the nonlinear period: ${text(resA, 'Amplitude correction')} for A and ${text(resB, 'Amplitude correction')} for B. This is the percentage by which each measured period exceeds its own small-angle value.`);
+        bullets.push(`Undamped nonlinear amplitude correction: ${text(resA, 'Amplitude correction')} for A and ${text(resB, 'Amplitude correction')} for B. It compares the undamped nonlinear model with the small-angle estimate, not the measured period of a damped run.`);
       }
       return { headline, bullets };
     }
@@ -86,9 +87,9 @@ export function compareResults(
       const bullets: string[] = [];
       let headline = `Resultant amplitude: A = ${a1}, B = ${a2}.`;
       if (ampA !== null && ampB !== null) {
-        headline += ` The difference is ${fmt(ampA - ampB, 2)} m.`;
+        headline += ` The difference (B − A) is ${fmt(ampB - ampA, 2)} m.`;
       }
-      bullets.push(`Phase difference is ${text(resA, 'Phase difference')} in A and ${text(resB, 'Phase difference')} in B. With equal frequencies, A = √(a₁² + a₂² + 2a₁a₂ cos φ), so phase alone can move the result from full reinforcement to complete cancellation.`);
+      bullets.push(`Phase difference is ${text(resA, 'Phase difference')} in A and ${text(resB, 'Phase difference')} in B. With equal frequencies, A = √(a₁² + a₂² + 2a₁a₂ cos φ). Complete cancellation additionally requires equal amplitudes.`);
       bullets.push(`Wavelengths: A has λ₁ = ${text(resA, 'Wavelength 1')} and λ₂ = ${text(resA, 'Wavelength 2')}; B has λ₁ = ${text(resB, 'Wavelength 1')} and λ₂ = ${text(resB, 'Wavelength 2')}. These are derived from the same relation λ = v/f shown by the wave speed ${text(resA, 'Wave speed')} (A) and ${text(resB, 'Wave speed')} (B).`);
       if (ampA === null || ampB === null) {
         bullets.push('At least one side has unequal frequencies, so the relative phase drifts and the envelope beats at |f₁ − f₂| instead of settling to a single resultant amplitude.');
@@ -158,8 +159,8 @@ export function compareResults(
         bullets.push(`Per-step error factor on the quadratic bowl: |1 − η| = ${fmt(cA, 3)} for A and ${fmt(cB, 3)} for B. Smaller than 1 shrinks the distance to the minimum; 1 or more means the error does not shrink. After k steps the error scales like |1 − η|ᵏ.`);
       }
       bullets.push(`Final loss: ${text(resA, 'Final loss f(x)')} (A) vs ${text(resB, 'Final loss f(x)')} (B). Final gradient: ${text(resA, 'Final gradient f′(x)')} vs ${text(resB, 'Final gradient f′(x)')}. ${stepsA !== null && stepsB !== null && stepsA !== stepsB ? `A ran ${fmt(stepsA, 0)} steps while B ran ${fmt(stepsB, 0)} within the same maximum of ${fmt(p(a, 'maxIterations'), 0)} iterations.` : ''}`);
-      if (lossA !== null && lossB !== null) {
-        bullets.push(`The lower final loss belongs to configuration ${lossA <= lossB ? 'A' : 'B'}. Use the loss-vs-iteration chart under each stage to see whether that gap came from faster early progress, overshoot or divergence.`);
+      if (sameLoss && lossA !== null && lossB !== null && lossA !== lossB) {
+        bullets.push(`The lower displayed final loss belongs to configuration ${lossA < lossB ? 'A' : 'B'}. Compare the loss curves and the number of iterations before judging the effect of learning rate.`);
       }
       return { headline, bullets: bullets.slice(0, 4) };
     }

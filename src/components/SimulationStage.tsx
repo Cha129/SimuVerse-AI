@@ -105,16 +105,16 @@ export function StageView({
       ref={containerRef}
       className={cn(
         'panel flex flex-col overflow-hidden',
-        isFullscreen && 'fixed inset-0 z-[90] h-screen w-screen rounded-none border-0 bg-[color:rgb(var(--ui-recess))] p-3 sm:p-5',
+        isFullscreen && 'fixed inset-0 z-[90] h-screen w-screen rounded-none border-0 bg-night p-3 sm:p-5',
       )}
     >
       {showToolbar ? (
-        <div className="flex flex-wrap items-center gap-2 border-b border-[color:rgb(var(--ui-line)/0.54)] bg-[color:rgb(var(--ui-panel))] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] bg-[#0a1322]/85 px-3 py-2">
           {!isStatic ? (
             <>
               <button
                 type="button"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[color:rgb(var(--ui-accent))] px-2.5 text-xs font-semibold text-[color:rgb(var(--ui-recess))] transition-colors hover:bg-[color:rgb(var(--ui-panel))]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-night transition-colors hover:bg-[#5be2f5]"
                 onClick={onTogglePlay}
                 aria-label={playing ? 'Pause simulation' : 'Play simulation'}
               >
@@ -124,25 +124,25 @@ export function StageView({
               <button type="button" className="btn-icon h-8 w-8" onClick={onRestart} aria-label="Restart simulation" title="Restart">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <div className="mx-1 hidden h-5 w-px bg-[color:rgb(var(--ui-ink)/0.1)] sm:block" aria-hidden="true" />
+              <div className="mx-1 hidden h-5 w-px bg-white/10 sm:block" aria-hidden="true" />
               <div className="flex min-w-[100px] flex-1 items-center gap-2">
-                <div className="h-1.5 min-w-[50px] flex-1 overflow-hidden rounded-full bg-[color:rgb(var(--ui-ink)/0.07)]" role="progressbar" aria-label="Simulation progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-                  <div className="h-full rounded-full transition-[width] duration-100 bg-[color:rgb(var(--ui-panel))]" style={{ width: `${progress * 100}%` }} />
+                <div className="h-1.5 min-w-[50px] flex-1 overflow-hidden rounded-full bg-white/[0.07]" role="progressbar" aria-label="Simulation progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+                  <div className="h-full rounded-full bg-gradient-to-r from-accent to-violet transition-[width] duration-100" style={{ width: `${progress * 100}%` }} />
                 </div>
-                <span className="whitespace-nowrap font-mono text-xs text-[color:rgb(var(--ui-muted))]">{progressLabel}</span>
+                <span className="whitespace-nowrap font-mono text-[10.5px] text-muted">{progressLabel}</span>
               </div>
               <label className="sr-only" htmlFor={`speed-${meta.id}`}>
                 Simulation speed
               </label>
               <select
                 id={`speed-${meta.id}`}
-                className="h-8 cursor-pointer rounded-lg border border-[color:rgb(var(--ui-line)/0.9)] bg-[color:rgb(var(--ui-ink)/0.035)] px-2 font-mono text-xs text-[color:rgb(var(--ui-copy))] focus:border-[color:rgb(var(--ui-accent)/0.6)] focus:outline-none"
+                className="h-8 cursor-pointer rounded-lg border border-white/10 bg-white/[0.035] px-2 font-mono text-[11px] text-slate-200 focus:border-accent/60 focus:outline-none"
                 value={String(speed)}
                 onChange={(e) => onSpeedChange?.(Number(e.target.value))}
                 title="Simulation speed"
               >
                 {[0.5, 1, 1.5, 2].map((s) => (
-                  <option key={s} value={String(s)} className="bg-[color:rgb(var(--ui-panel))]">
+                  <option key={s} value={String(s)} className="bg-[#0b1322]">
                     {s}×
                   </option>
                 ))}
@@ -151,8 +151,8 @@ export function StageView({
             </>
           ) : (
             <>
-              <span className="inline-flex h-8 items-center gap-2 rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-ink)/0.03)] px-2.5 text-xs font-medium text-[color:rgb(var(--ui-muted))]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[color:rgb(var(--ui-success))]" aria-hidden="true" />
+              <span className="inline-flex h-8 items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] px-2.5 text-[11px] font-medium text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 Live · updates instantly
               </span>
               <div className="flex-1" />
@@ -175,7 +175,7 @@ export function StageView({
         {!showToolbar ? (
           <button
             type="button"
-            className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[color:rgb(var(--ui-line)/0.9)] bg-[color:rgb(var(--ui-panel))] text-[color:rgb(var(--ui-muted))] transition-colors hover:text-[color:rgb(var(--ui-ink))]"
+            className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#080d18]/70 text-muted backdrop-blur transition-colors hover:text-ink"
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}

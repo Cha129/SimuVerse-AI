@@ -35,7 +35,7 @@ export function MiniPreview({ meta, params, animate = false, className, aspect =
   return (
     <div
       className={cn(
-        'scientific-grid relative overflow-hidden rounded-xl border border-[color:rgb(var(--ui-line)/0.63)]',
+        'scientific-grid relative overflow-hidden rounded-xl border border-white/[0.07]',
         aspect === 'square' ? 'aspect-square' : aspect === 'wide' ? 'aspect-[2/1]' : 'aspect-[16/10]',
         className,
       )}
@@ -43,20 +43,20 @@ export function MiniPreview({ meta, params, animate = false, className, aspect =
       {result ? (
         <SimulationRendererHost meta={meta} params={merged} result={result} time={time} compact />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-[color:rgb(var(--ui-muted))]">
+        <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-muted">
           Preview unavailable for these parameters.
         </div>
       )}
       {animate && result && meta.playbackMode !== 'static' ? (
         <>
-          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full border border-[color:rgb(var(--ui-line)/0.9)] bg-[color:rgb(var(--ui-panel))] px-2 py-1 text-[9px] font-semibold text-[color:rgb(var(--ui-muted))]">
-            <span className={cn('h-1.5 w-1.5 rounded-full', playing && !reduced ? 'bg-[color:rgb(var(--ui-success))]' : 'bg-[color:rgb(var(--ui-muted))]')} aria-hidden="true" />
+          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#080d18]/75 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-muted backdrop-blur">
+            <span className={cn('h-1.5 w-1.5 rounded-full', playing && !reduced ? 'animate-pulse-soft bg-success' : 'bg-muted')} aria-hidden="true" />
             {reduced ? 'Reduced motion' : playing ? 'Live preview' : 'Paused'}
           </span>
           <button
             type="button"
             onClick={() => setPlaying((v) => !v)}
-            className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[color:rgb(var(--ui-line)/0.9)] bg-[color:rgb(var(--ui-panel))] text-[color:rgb(var(--ui-copy))] transition-colors hover:border-[color:rgb(var(--ui-accent)/0.4)] hover:text-[color:rgb(var(--ui-accent))]"
+            className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#080d18]/80 text-slate-200 backdrop-blur transition-colors hover:border-accent/40 hover:text-accent"
             aria-label={playing ? 'Pause preview' : 'Play preview'}
             title={playing ? 'Pause preview' : 'Play preview'}
           >

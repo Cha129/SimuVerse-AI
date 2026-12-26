@@ -3,22 +3,23 @@ import type { ParamSpec, ParameterValues, SimulationMeta, ParamValue } from '../
 
 type MetaForSchema = Pick<SimulationMeta, 'parameters' | 'defaultParams' | 'postValidate'>;
 
-function numberField(spec: ParamSpec) {
-  let schema = z.number({ error: 'must be a number' });
-  if (spec.min !== undefined) schema = schema.min(spec.min, `must be at least ${spec.min}`);
-  if (spec.max !== undefined) schema = schema.max(spec.max, `must be at most ${spec.max}`);
-  if (spec.integer) schema = schema.int('must be an integer');
-  return z.preprocess((value) => {
+function numberField(spec: ParamSpec): z.ZodTypeAny {
+  const preprocessed = z.preprocess((value) => {
     if (typeof value === 'string') {
       const trimmed = value.trim();
       if (trimmed === '') return Number.NaN;
       return Number(trimmed);
     }
     return value;
-  }, schema);
+  }, z.number({ invalid_type_error: 'must be a number' }).finite('must be a finite number'));
+  let schema: z.ZodTypeAny = preprocessed;
+  if (spec.min !== undefined) schema = schema.refine((v: number) => v >= spec.min!, `must be at least ${spec.min}`);
+  if (spec.max !== undefined) schema = schema.refine((v: number) => v <= spec.max!, `must be at most ${spec.max}`);
+  if (spec.integer) schema = schema.refine((v: number) => Number.isInteger(v), 'must be an integer');
+  return schema;
 }
 
-function selectField(spec: ParamSpec): z.ZodType<ParamValue> {
+function selectField(spec: ParamSpec): z.ZodTypeAny {
   const options = spec.options ?? [];
   return z.preprocess(
     (value) => {
@@ -36,14 +37,14 @@ function selectField(spec: ParamSpec): z.ZodType<ParamValue> {
   );
 }
 
-function textField(spec: ParamSpec): z.ZodType<ParamValue> {
+function textField(spec: ParamSpec): z.ZodTypeAny {
   return z.preprocess(
     (value) => (typeof value === 'string' ? value.trim() : value === null || value === undefined ? '' : String(value)),
     z.string().min(1, 'must not be empty').max(spec.maxLength ?? 200, `must be at most ${spec.maxLength ?? 200} characters`),
   );
 }
 
-function fieldSchema(spec: ParamSpec): z.ZodType<ParamValue> {
+function fieldSchema(spec: ParamSpec): z.ZodTypeAny {
   if (spec.kind === 'select') return selectField(spec);
   if (spec.kind === 'text') return textField(spec);
   return numberField(spec);
@@ -62,7 +63,7 @@ function formatIssues(error: z.ZodError): string[] {
  * from postValidate run after the field-level validation.
  */
 export function buildParamSchema(meta: MetaForSchema): z.ZodType<ParameterValues> {
-  const shape: Record<string, z.ZodType<ParamValue>> = {};
+  const shape: Record<string, z.ZodTypeAny> = {};
   for (const spec of meta.parameters) shape[spec.key] = fieldSchema(spec);
   return z
     .object(shape)

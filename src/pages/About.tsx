@@ -79,22 +79,22 @@ export default function About() {
       {/* Intro */}
       <div className="max-w-3xl">
         <p className="eyebrow">About SimuVerse AI</p>
-        <h1 className="mt-2 font-display font-semibold tracking-tight text-[color:rgb(var(--ui-ink))] ui-heading">
+        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
           Don’t just learn concepts. <span className="text-gradient">Experience them.</span>
         </h1>
-        <p className="mt-5 text-[15px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
+        <p className="mt-5 text-[15px] leading-relaxed text-slate-300">
           SimuVerse AI is an intelligent virtual STEM laboratory built around a simple conviction: a simulation should never be a black box, and an AI should never be the source of a numerical result. The mathematical engines are deterministic and tested; the language model’s role is to translate intent into a valid experiment and to explain the measurements the engine actually produced.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link to="/demo" className="btn-primary px-4 py-2.5 text-[13px]">
+          <Link to="/demo" className="btn-primary px-4 py-2.5 text-[12.5px]">
             See the competition demo
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link to="/studio" className="btn-secondary px-4 py-2.5 text-[13px]">
+          <Link to="/studio" className="btn-secondary px-4 py-2.5 text-[12.5px]">
             Launch AI Studio
           </Link>
-          <span className="inline-flex items-center gap-1.5 text-[13px] text-[color:rgb(var(--ui-muted))]">
-            <FlaskConical className="h-3.5 w-3.5 text-[color:rgb(var(--ui-accent))]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] text-muted">
+            <FlaskConical className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             {simulations.length} working simulations · no account required
           </span>
         </div>
@@ -109,12 +109,12 @@ export default function About() {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <article key={item.title} className="rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[color:rgb(var(--ui-accent)/0.2)] bg-[color:rgb(var(--ui-accent)/0.07)] text-[color:rgb(var(--ui-accent))]">
+            <article key={item.title} className="rounded-2xl border border-white/[0.07] bg-card/60 p-5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent/20 bg-accent/[0.07] text-accent">
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
-              <h2 className="mt-4 font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">{item.title}</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">{item.body}</p>
+              <h2 className="mt-4 font-display text-lg font-semibold text-ink">{item.title}</h2>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{item.body}</p>
             </article>
           );
         })}
@@ -123,37 +123,37 @@ export default function About() {
       {/* AI modes */}
       <section id="ai" className="mt-14 scroll-mt-24" aria-labelledby="ai-title">
         <p className="eyebrow">Two honest modes</p>
-        <h2 id="ai-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-[color:rgb(var(--ui-ink))]">
+        <h2 id="ai-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink">
           Live AI when a server key exists. Offline Demo Mode when it does not.
         </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[color:rgb(var(--ui-copy))]">
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
           The application stays fully functional without any AI provider. What changes is only how a prompt becomes a configuration and how the Copilot phrases its explanation. The mode is shown in the navigation bar, in the Studio proposal, in every Copilot reply and in the footer.
         </p>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <article className="rounded-lg border border-[color:rgb(var(--ui-success)/0.2)] bg-[color:rgb(var(--ui-success)/0.045)] p-5">
+          <article className="rounded-2xl border border-success/20 bg-success/[0.045] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-xl font-semibold text-[color:rgb(var(--ui-ink))]">Live AI mode</h3>
+              <h3 className="font-display text-xl font-semibold text-ink">Live AI mode</h3>
               <ModeBadge />
             </div>
             <ul className="mt-4 space-y-2.5">
               {[
-                'Activated only when OPENAI_API_KEY is set on the server. Only the explicitly allowlisted TokenRouter free model can be configured.',
-                'The server calls TokenRouter’s OpenAI-compatible Chat Completions endpoint. The public model identifier may be displayed; the credential stays on the server.',
+                'Activated only when GEMINI_API_KEY is set on the server. GEMINI_MODEL selects the model, so an outdated identifier never has to live in the frontend.',
+                'The server calls Gemini’s generateContent endpoint with JSON output mode. The model and the API key never reach the browser.',
                 'The experiment planner receives the registry of implemented simulations with every parameter range, unit and option. It must return a structured draft with a real simulation id or status “unsupported”.',
                 'The draft is parsed, Zod-validated and passed through the same parameter sanitiser used for untrusted input. Unknown ids, bad numbers and inconsistent combinations are rejected or repaired with caveats.',
                 'The Copilot prompt contains the simulation id, model assumptions, formulas, current parameters, computed measurements, engine summary and graph descriptions. It is instructed to use only those numbers and to state uncertainty.',
-                'The configured free model accepts text only. Preview textbook images locally in the Studio and describe the diagram, labels or equations in the prompt.',
-                'Transient provider failures are retried before output starts. If the request still fails, the application shows the error without switching models.',
+                'Textbook image analysis is available only in this mode. PNG, JPEG, WebP and GIF up to 4 MB are accepted; the image is sent to the AI provider in memory and is not stored or logged.',
+                'If Gemini fails or returns unusable JSON, the API returns a clearly labelled Demo Mode result with a warning rather than pretending the live model answered.',
               ].map((line) => (
-                <li key={line} className="flex gap-2.5 text-[13px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:rgb(var(--ui-success))]" aria-hidden="true" />
+                <li key={line} className="flex gap-2.5 text-[12.5px] leading-relaxed text-slate-300">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </article>
-          <article className="rounded-lg border border-[color:rgb(var(--ui-warn)/0.2)] bg-[color:rgb(var(--ui-warn)/0.035)] p-5">
-            <h3 className="font-display text-xl font-semibold text-[color:rgb(var(--ui-ink))]">Offline Demo Mode</h3>
+          <article className="rounded-2xl border border-warning/20 bg-warning/[0.035] p-5">
+            <h3 className="font-display text-xl font-semibold text-ink">Offline Demo Mode</h3>
             <ul className="mt-4 space-y-2.5">
               {[
                 'Always available. If the API server cannot be reached, the browser falls back to the same deterministic matcher locally and labels the result as offline.',
@@ -163,18 +163,18 @@ export default function About() {
                 'Copilot replies are locally authored and grounded in the supplied computed measurements. A “Predict a change” reply compares the current run with the default run using the deterministic engine.',
                 'The offline matcher covers the example prompts and common variants. It is intentionally conservative: a prompt that does not clearly match gets an unsupported response and suggestions, not a guess.',
               ].map((line) => (
-                <li key={line} className="flex gap-2.5 text-[13px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[color:rgb(var(--ui-warn))]" aria-hidden="true" />
+                <li key={line} className="flex gap-2.5 text-[12.5px] leading-relaxed text-slate-300">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </article>
         </div>
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-ink)/0.022)] px-4 py-3 text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[color:rgb(var(--ui-muted))]" aria-hidden="true" />
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.022] px-4 py-3 text-[11.5px] leading-relaxed text-muted">
+          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           <span>
-            <span className="font-semibold text-[color:rgb(var(--ui-copy))]">Verification note:</span> Live mode depends on TokenRouter availability and your account’s free-tier limits. The navigation badge indicates configuration, not a provider health check.
+            <span className="font-semibold text-slate-300">Verification note:</span> live Gemini behaviour depends on the API key and model configured in your environment. The application was built and tested in offline Demo Mode; the live request and validation paths are implemented server-side and fail over to labelled Demo Mode if the provider is unavailable.
           </span>
         </div>
       </section>
@@ -182,13 +182,13 @@ export default function About() {
       {/* Architecture */}
       <section id="architecture" className="mt-14 scroll-mt-24" aria-labelledby="architecture-title">
         <p className="eyebrow">Project architecture</p>
-        <h2 id="architecture-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-[color:rgb(var(--ui-ink))]">
+        <h2 id="architecture-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink">
           One registry. Separate engines, renderers and AI.
         </h2>
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="min-w-0 rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-            <h3 className="font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">Source map</h3>
-            <div className="mt-3 space-y-2.5 font-mono text-[13px] leading-relaxed text-[color:rgb(var(--ui-muted))]">
+          <div className="rounded-2xl border border-white/[0.07] bg-card/60 p-5">
+            <h3 className="font-display text-lg font-semibold text-ink">Source map</h3>
+            <div className="mt-3 space-y-2.5 font-mono text-[11.5px] leading-relaxed text-muted">
               {[
                 ['src/simulations/registry.ts', 'single source of truth; builds each Zod schema, category list and exports'],
                 ['src/simulations/<lab>/engine.ts', 'pure mathematical computation, validation and tests — no React, no DOM, no AI'],
@@ -200,20 +200,20 @@ export default function About() {
                 ['src/lib/validation.ts', 'Zod schema builder, sanitiseParams with caveats, safe control coercion'],
                 ['src/lib/demoAi.ts', 'deterministic offline planner and context-grounded Copilot'],
                 ['src/lib/aiConfig.ts', 'AI draft schema, registry guard, finalisation and image-analysis fields'],
-                ['server/app.ts + config.ts', 'Express API, startup validation, CORS and request limits'],
-                ['server/tokenrouter.ts + prompts.ts', 'server-only TokenRouter client, streaming, bounded history and retries'],
+                ['server/index.ts', 'Express API: /api/status, /api/generate, /api/copilot, /api/analyze-image'],
+                ['server/gemini.ts + prompts.ts', 'server-only Gemini REST calls, structured prompts, response parsing'],
                 ['tests/', 'engine unit tests, registry/preset checks, validation and planner tests'],
               ].map(([file, role]) => (
                 <div key={file} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-                  <span className="min-w-0 [overflow-wrap:anywhere] text-[color:rgb(var(--ui-accent)/0.85)] sm:w-[220px] sm:shrink-0">{file}</span>
-                  <span className="font-sans text-[12px] leading-relaxed text-[color:rgb(var(--ui-muted))]">{role}</span>
+                  <span className="shrink-0 text-accent/85 sm:w-[250px]">{file}</span>
+                  <span className="font-sans text-[12px] leading-relaxed text-muted">{role}</span>
                 </div>
               ))}
             </div>
           </div>
           <div className="flex flex-col gap-4">
-            <div className="rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-              <h3 className="font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">Why the separation matters</h3>
+            <div className="rounded-2xl border border-white/[0.07] bg-card/60 p-5">
+              <h3 className="font-display text-lg font-semibold text-ink">Why the separation matters</h3>
               <ul className="mt-3 space-y-2.5">
                 {[
                   'Engines are pure TypeScript functions. They can be unit-tested without a browser, called by the API for Copilot context, and re-run later for exports without opening the UI.',
@@ -221,25 +221,25 @@ export default function About() {
                   'The AI layer never computes measurements either. It receives them as data. Swapping the provider or disabling AI entirely cannot change a single scientific result.',
                   'Each simulation entry carries its own Zod schema, built from the same parameter specs that drive its controls, so UI, server validation and AI sanitisation share one contract.',
                 ].map((line) => (
-                  <li key={line} className="flex gap-2.5 text-[13px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
-                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[color:rgb(var(--ui-accent))]" aria-hidden="true" />
+                  <li key={line} className="flex gap-2.5 text-[12.5px] leading-relaxed text-slate-300">
+                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                     <span>{line}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-              <h3 className="font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">Runtime shape</h3>
-              <div className="mt-3 flex flex-col gap-2 text-[13px]">
+            <div className="rounded-2xl border border-white/[0.07] bg-card/60 p-5">
+              <h3 className="font-display text-lg font-semibold text-ink">Runtime shape</h3>
+              <div className="mt-3 flex flex-col gap-2 text-[11.5px]">
                 {[
                   ['Browser', 'React 18 · TypeScript · Tailwind CSS · Framer Motion · Lucide · Recharts · KaTeX · HTML Canvas'],
-                  ['API', 'Node.js · Express · Zod · dotenv · server-side TokenRouter REST (no SDK dependency)'],
-                  ['Build & test', 'Vite 6 · Vitest 5 · TypeScript strict mode · tsx'],
+                  ['API', 'Node.js · Express · Zod · dotenv · server-side Gemini REST (no SDK dependency)'],
+                  ['Build & test', 'Vite 6 · Vitest 2 · TypeScript strict mode · tsx'],
                   ['Persistence', 'localStorage for saved experiments, recent generations and preferences; no database, no account'],
                 ].map(([label, body]) => (
-                  <div key={label} className="flex flex-col gap-0.5 rounded-lg border border-[color:rgb(var(--ui-line)/0.45)] bg-[color:rgb(var(--ui-ink)/0.02)] px-3 py-2 sm:flex-row sm:gap-3">
-                    <span className="shrink-0 font-mono text-xs text-[color:rgb(var(--ui-accent)/0.8)] sm:w-24">{label}</span>
-                    <span className="text-[color:rgb(var(--ui-muted))]">{body}</span>
+                  <div key={label} className="flex flex-col gap-0.5 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2 sm:flex-row sm:gap-3">
+                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-accent/80 sm:w-24">{label}</span>
+                    <span className="text-muted">{body}</span>
                   </div>
                 ))}
               </div>
@@ -251,16 +251,16 @@ export default function About() {
       {/* Accuracy */}
       <section id="accuracy" className="mt-14 scroll-mt-24" aria-labelledby="accuracy-title">
         <p className="eyebrow">Scientific accuracy</p>
-        <h2 id="accuracy-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-[color:rgb(var(--ui-ink))]">
+        <h2 id="accuracy-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink">
           Models, numerical methods and what is measured.
         </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[color:rgb(var(--ui-copy))]">
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">
           Every laboratory states its assumptions in the Copilot context and in its learning content. Measurements are computed by the engine, never read from the animation, and reference scenarios are covered by unit tests. The table below is the short technical version.
         </p>
-        <div className="mt-6 overflow-x-auto rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))]">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-white/[0.07] bg-card/55">
           <table className="w-full min-w-[920px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[color:rgb(var(--ui-line)/0.63)] text-xs text-[color:rgb(var(--ui-muted)/0.88)]">
+              <tr className="border-b border-white/[0.07] text-[10px] uppercase tracking-[0.14em] text-muted/70">
                 <th className="px-4 py-3 font-semibold">Simulation</th>
                 <th className="px-4 py-3 font-semibold">Model</th>
                 <th className="px-4 py-3 font-semibold">Key relation</th>
@@ -269,13 +269,13 @@ export default function About() {
             </thead>
             <tbody>
               {MODELS.map((row) => (
-                <tr key={row.id} className="border-b border-[color:rgb(var(--ui-line)/0.45)] align-top last:border-0">
-                  <td className="px-4 py-4 font-mono text-xs text-[color:rgb(var(--ui-accent)/0.85)]">{row.id}</td>
-                  <td className="px-4 py-4 text-[13px] font-medium text-[color:rgb(var(--ui-copy))]">{row.model}</td>
-                  <td className="px-4 py-4 text-[12px] text-[color:rgb(var(--ui-accent))]">
+                <tr key={row.id} className="border-b border-white/[0.05] align-top last:border-0">
+                  <td className="px-4 py-4 font-mono text-[11px] text-accent/85">{row.id}</td>
+                  <td className="px-4 py-4 text-[12.5px] font-medium text-slate-200">{row.model}</td>
+                  <td className="px-4 py-4 text-[12px] text-cyan-100">
                     <MathText latex={row.equation} />
                   </td>
-                  <td className="px-4 py-4 text-[12px] leading-relaxed text-[color:rgb(var(--ui-muted))]">{row.method}</td>
+                  <td className="px-4 py-4 text-[12px] leading-relaxed text-muted">{row.method}</td>
                 </tr>
               ))}
             </tbody>
@@ -283,40 +283,40 @@ export default function About() {
         </div>
 
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-            <h3 className="font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">What the automated tests cover</h3>
+          <div className="rounded-2xl border border-white/[0.07] bg-card/55 p-5">
+            <h3 className="font-display text-lg font-semibold text-ink">What the automated tests cover</h3>
             <ul className="mt-3 space-y-2">
               {TESTS.map((line) => (
-                <li key={line} className="flex gap-2.5 text-[12px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:rgb(var(--ui-success))]" aria-hidden="true" />
+                <li key={line} className="flex gap-2.5 text-[12px] leading-relaxed text-slate-300">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-            <h3 className="font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">Reference checks you can repeat</h3>
-            <ul className="mt-3 space-y-3 text-[13px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
+          <div className="rounded-2xl border border-white/[0.07] bg-card/55 p-5">
+            <h3 className="font-display text-lg font-semibold text-ink">Reference checks you can repeat</h3>
+            <ul className="mt-3 space-y-3 text-[12.5px] leading-relaxed text-slate-300">
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">Pendulum, 1 m and small angle:</span> T₀ = 2π√(1/9.81) ≈ 2.006 s; the engine returns 2.006 s. At 10° the nonlinear correction is about +0.19%.
+                <span className="font-semibold text-ink">Pendulum, 1 m and small angle:</span> T₀ = 2π√(1/9.81) ≈ 2.006 s; the engine returns 2.006 s. At 10° the nonlinear correction is about +0.19%.
               </li>
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">Waves, 3 m and 4 m at 90°:</span> the resultant amplitude is √(3² + 4²) = 5.00 m.
+                <span className="font-semibold text-ink">Waves, 3 m and 4 m at 90°:</span> the resultant amplitude is √(3² + 4²) = 5.00 m.
               </li>
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">Circular orbit at 2.0×10⁷ m around 1 M⊕:</span> v_c = 4.465 km/s and T ≈ 7.82 hours. The integrator holds the radius to within 0.1% and reports relative energy drift well below 0.01%.
+                <span className="font-semibold text-ink">Circular orbit at 2.0×10⁷ m around 1 M⊕:</span> v_c = 4.465 km/s and T ≈ 7.82 hours. The integrator holds the radius to within 0.1% and reports relative energy drift well below 0.01%.
               </li>
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">Matrix rotation by 90°:</span> det = 1, trace = 0, eigenvalues ±i, no real eigenvectors. Reflection across y = x has det = −1 and eigenvectors along (1, 1) and (1, −1).
+                <span className="font-semibold text-ink">Matrix rotation by 90°:</span> det = 1, trace = 0, eigenvalues ±i, no real eigenvectors. Reflection across y = x has det = −1 and eigenvectors along (1, 1) and (1, −1).
               </li>
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">Quadratic f(x) = x² − 2x on [−3, 1]:</span> roots 0 and 2, vertex x = 1, and ∫ = 52/3 ≈ 17.3333.
+                <span className="font-semibold text-ink">Quadratic f(x) = x² − 2x on [−3, 1]:</span> roots 0 and 2, vertex x = 1, and ∫ = 52/3 ≈ 17.3333.
               </li>
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">Gradient descent, quadratic bowl, x₀ = −1, η = 0.30:</span> first update lands at x = −0.40. η = 1.20 overshoots to 1.40 then 0.92 and still converges; η = 2.10 diverges.
+                <span className="font-semibold text-ink">Gradient descent, quadratic bowl, x₀ = −1, η = 0.30:</span> first update lands at x = −0.40. η = 1.20 overshoots to 1.40 then 0.92 and still converges; η = 2.10 diverges.
               </li>
               <li>
-                <span className="font-semibold text-[color:rgb(var(--ui-ink))]">K-means, three blobs, k = 3:</span> WCSS is non-increasing at every centroid update and the final centroids equal the means of their assigned points.
+                <span className="font-semibold text-ink">K-means, three blobs, k = 3:</span> WCSS is non-increasing at every centroid update and the final centroids equal the means of their assigned points.
               </li>
             </ul>
           </div>
@@ -326,35 +326,35 @@ export default function About() {
       {/* Privacy & security */}
       <section className="mt-14" aria-labelledby="security-title">
         <p className="eyebrow">Privacy, safety &amp; limits of the prototype</p>
-        <h2 id="security-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-[color:rgb(var(--ui-ink))]">
+        <h2 id="security-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink">
           What we deliberately do not do.
         </h2>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border border-[color:rgb(var(--ui-line)/0.63)] bg-[color:rgb(var(--ui-panel))] p-5">
-            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">
-              <Lock className="h-4 w-4 text-[color:rgb(var(--ui-success))]" aria-hidden="true" />
+          <div className="rounded-2xl border border-white/[0.07] bg-card/55 p-5">
+            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+              <Lock className="h-4 w-4 text-success" aria-hidden="true" />
               Security &amp; privacy choices
             </h3>
             <ul className="mt-3 space-y-2.5">
               {[
-                'API credentials live only in server environment variables. The Vite client contains no key and never calls TokenRouter directly.',
+                'API credentials live only in server environment variables. The Vite client contains no key and never calls Gemini directly.',
                 'AI output is treated as untrusted data: it is parsed as JSON, validated with Zod and checked against the simulation registry before any parameter is accepted.',
                 'User-supplied functions are compiled by a small whitelist parser. No eval, no Function constructor, no generated JavaScript. KaTeX runs with trust disabled.',
-                'AI endpoints enforce a JSON body limit, an explicit origin policy and configurable rate limits per connection IP.',
-                'Textbook images are only previewed locally and never sent to the server or provider.',
+                'Request bodies are limited to 8 MB, images to 4 MB and four image MIME types; AI endpoints are rate-limited per IP (60 requests per 10 minutes in this prototype).',
+                'Uploaded images are held in memory for the request only. They are not written to disk, saved in local storage, or logged by the server.',
                 'Saved experiments and recent generations are stored in this browser’s localStorage. There is no account, analytics script or database in the prototype.',
                 'Unexpected server errors return generic messages; API keys, prompts and image bytes are never included in error logs.',
               ].map((line) => (
-                <li key={line} className="flex gap-2.5 text-[13px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:rgb(var(--ui-success))]" aria-hidden="true" />
+                <li key={line} className="flex gap-2.5 text-[12.5px] leading-relaxed text-slate-300">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div id="limitations" className="scroll-mt-24 rounded-lg border border-[color:rgb(var(--ui-warn)/0.2)] bg-[color:rgb(var(--ui-warn)/0.035)] p-5">
-            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-[color:rgb(var(--ui-ink))]">
-              <CircleAlert className="h-4 w-4 text-[color:rgb(var(--ui-warn))]" aria-hidden="true" />
+          <div id="limitations" className="scroll-mt-24 rounded-2xl border border-warning/20 bg-warning/[0.035] p-5">
+            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+              <CircleAlert className="h-4 w-4 text-warning" aria-hidden="true" />
               Known limitations
             </h3>
             <ul className="mt-3 space-y-2.5">
@@ -366,12 +366,12 @@ export default function About() {
                 'The wave lab models two co-propagating travelling waves in a shared non-dispersive medium. Standing waves in a cavity and 2D diffraction are not simulated.',
                 'The function explorer differentiates numerically and may be inaccurate at genuine singularities; integrals across an undefined or unbounded point are reported as not finite. Multiplication must be explicit (2*x, not 2x).',
                 'The matrix lab is limited to real 2×2 matrices. Complex eigenvectors are reported as a conjugate pair but not drawn as real directions.',
-                'Live AI depends on a valid TokenRouter key and free-tier availability. With no key the app uses clearly labelled Demo Mode; neither mode sends image data.',
+                'Live AI and textbook image analysis require a configured Gemini API key and model; no live-provider test was possible in the offline build environment. Without them, the app uses clearly labelled Demo Mode.',
                 'Saved experiments live in this browser’s local storage and do not sync across devices or survive clearing site data.',
                 'Accessibility was built in (labels, keyboard controls, focus styles, reduced-motion handling, shape-plus-colour encodings) but has not yet been formally audited with assistive-technology users.',
               ].map((line) => (
-                <li key={line} className="flex gap-2.5 text-[12px] leading-relaxed text-[color:rgb(var(--ui-copy))]">
-                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[color:rgb(var(--ui-warn))]" aria-hidden="true" />
+                <li key={line} className="flex gap-2.5 text-[12px] leading-relaxed text-slate-300">
+                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-warning" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
@@ -380,17 +380,17 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-lg border border-[color:rgb(var(--ui-accent)/0.2)] p-6 sm:flex-row sm:items-center sm:p-8 bg-[color:rgb(var(--ui-panel))]">
+      <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-3xl border border-accent/20 bg-gradient-to-br from-[#0d1a2e] via-[#0b1322] to-[#120f26] p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <p className="eyebrow">Ready to test it yourself?</p>
-          <h2 className="mt-2 font-display text-2xl font-semibold text-[color:rgb(var(--ui-ink))] sm:text-3xl">The best way to understand SimuVerse AI is to run an experiment.</h2>
+          <h2 className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl">The best way to understand SimuVerse AI is to run an experiment.</h2>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2.5">
-          <Link to="/demo" className="btn-primary px-4 py-2.5 text-[13px]">
+          <Link to="/demo" className="btn-primary px-4 py-2.5 text-[12.5px]">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Open competition demo
           </Link>
-          <Link to="/studio" className="btn-secondary px-4 py-2.5 text-[13px]">
+          <Link to="/studio" className="btn-secondary px-4 py-2.5 text-[12.5px]">
             Launch AI Studio
           </Link>
         </div>

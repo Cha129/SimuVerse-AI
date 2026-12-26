@@ -19,8 +19,6 @@ export function MathText({
         throwOnError: false,
         strict: 'ignore',
         trust: false,
-        maxExpand: 500,
-        maxSize: 10,
         output: 'html',
       });
     } catch {
@@ -34,21 +32,19 @@ export function MathText({
 
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /(`[^`\n]+`|\*\*[^*]+\*\*|\*[^*\n]+\*|\$[^$\n]+\$)/g;
+  const pattern = /(\*\*[^*]+\*\*|\$[^$\n]+\$)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index));
     const token = match[0];
-    if (token.startsWith('`')) {
-      nodes.push(<code key={`c-${key++}`}>{token.slice(1, -1)}</code>);
-    } else if (token.startsWith('**')) {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
       nodes.push(<strong key={`b-${key++}`}>{token.slice(2, -2)}</strong>);
-    } else if (token.startsWith('*')) {
-      nodes.push(<em key={`i-${key++}`}>{token.slice(1, -1)}</em>);
-    } else {
+    } else if (token.startsWith('$') && token.endsWith('$') && token.length > 2) {
       nodes.push(<MathText key={`m-${key++}`} latex={token.slice(1, -1)} className="math-inline" />);
+    } else {
+      nodes.push(token);
     }
     lastIndex = match.index + token.length;
   }
@@ -58,33 +54,28 @@ function renderInline(text: string): ReactNode[] {
 
 /**
  * Renders a small, safe markdown subset used by Copilot replies:
- * Paragraphs, headings, lists, emphasis, code and KaTeX math.
+ * blank-line paragraphs, "• " bullets, **bold**, $inline math$ and $$display math$$.
  * All text is rendered through React nodes; only KaTeX generates HTML.
  */
 export function RichText({ text, className }: { text: string; className?: string }) {
   const blocks = useMemo(() => {
-    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    const lines = text.replace(/\r\n/g, '\n').split('\n');
     const result: ReactNode[] = [];
     let bullets: string[] = [];
-    let listType: 'ul' | 'ol' = 'ul';
-    let listStart = 1;
     let paragraph: string[] = [];
-    let fence: { marker: string; lines: string[] } | null = null;
-    let mathBlock: string[] | null = null;
     let key = 0;
 
     const flushBullets = () => {
       if (bullets.length === 0) return;
-      const List = listType;
       result.push(
-        <List key={`list-${key++}`} start={List === 'ol' ? listStart : undefined} className={List === 'ol' ? 'list-decimal pl-5' : undefined}>
+        <ul key={`ul-${key++}`}>
           {bullets.map((item, index) => (
             <li key={index}>
-              {List === 'ul' ? <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[color:rgb(var(--ui-accent))]" aria-hidden="true" /> : null}
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
               <span>{renderInline(item)}</span>
             </li>
           ))}
-        </List>,
+        </ul>,
       );
       bullets = [];
     };
@@ -97,37 +88,10 @@ export function RichText({ text, className }: { text: string; className?: string
       flushBullets();
       flushParagraph();
     };
-    const flushCode = () => {
-      if (!fence) return;
-      result.push(<pre key={`pre-${key++}`} className="ui-code-block"><code>{fence.lines.join('\n')}</code></pre>);
-      fence = null;
-    };
-    const pushMath = (latex: string) => {
-      result.push(<div key={`d-${key++}`} className="math-display"><MathText latex={latex} display /></div>);
-    };
 
     for (const rawLine of lines) {
       const line = rawLine.trimEnd();
       const trimmed = line.trim();
-      if (fence) {
-        const closing = /^ {0,3}(`{3,}|~{3,})$/.exec(line);
-        if (closing && closing[1][0] === fence.marker[0] && closing[1].length >= fence.marker.length) flushCode();
-        else fence.lines.push(rawLine);
-        continue;
-      }
-      if (mathBlock) {
-        if (trimmed === '$$') {
-          pushMath(mathBlock.join('\n'));
-          mathBlock = null;
-        } else mathBlock.push(rawLine);
-        continue;
-      }
-      const opening = /^ {0,3}(`{3,}|~{3,})[^`]*$/.exec(line);
-      if (opening) {
-        flushAll();
-        fence = { marker: opening[1], lines: [] };
-        continue;
-      }
       if (trimmed === '') {
         flushAll();
         continue;
@@ -135,36 +99,22 @@ export function RichText({ text, className }: { text: string; className?: string
       const displayMatch = /^\$\$(.+)\$\$$/.exec(trimmed);
       if (displayMatch) {
         flushAll();
-        pushMath(displayMatch[1]);
+        result.push(
+          <div key={`d-${key++}`} className="math-display">
+            <MathText latex={displayMatch[1]} display />
+          </div>,
+        );
         continue;
       }
-      if (trimmed === '$$') {
-        flushAll();
-        mathBlock = [];
-        continue;
-      }
-      const heading = /^#{1,6}\s+(.+)$/.exec(trimmed);
-      if (heading) {
-        flushAll();
-        result.push(<h3 key={`h-${key++}`} className="mt-2 font-semibold text-[color:rgb(var(--ui-ink))]">{renderInline(heading[1])}</h3>);
-        continue;
-      }
-      const listItem = /^(?:([0-9]{1,9})[.)]|[•+*-])\s+(.+)$/.exec(trimmed);
-      if (listItem) {
+      if (/^[•\-*]\s+/.test(trimmed) && !trimmed.startsWith('**')) {
         flushParagraph();
-        const type = listItem[1] ? 'ol' : 'ul';
-        if (type !== listType) flushBullets();
-        if (bullets.length === 0) listStart = Number(listItem[1] ?? 1);
-        listType = type;
-        bullets.push(listItem[2]);
+        bullets.push(trimmed.replace(/^[•\-*]\s+/, ''));
         continue;
       }
       flushBullets();
       paragraph.push(trimmed);
     }
     flushAll();
-    flushCode();
-    if (mathBlock) result.push(<p key="partial-math" className="whitespace-pre-wrap">{`$$\n${mathBlock.join('\n')}`}</p>);
     return result;
   }, [text]);
 
