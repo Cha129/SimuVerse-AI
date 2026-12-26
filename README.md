@@ -2,7 +2,7 @@
 
 **Don’t just learn concepts. Experience them.**
 
-SimuVerse AI turns natural-language prompts and typed descriptions of textbook diagrams into working scientific experiments. It combines an optional server-side TokenRouter planner, a validated simulation registry, seven deterministic mathematical engines, live Canvas visualisation, interactive graphs, a context-grounded AI Copilot, comparison mode, and a five-stage learning cycle.
+SimuVerse AI turns natural-language prompts and textbook diagrams into working scientific experiments. It combines an optional server-side Gemini planner, a validated simulation registry, seven deterministic mathematical engines, live Canvas visualisation, interactive graphs, a context-grounded AI Copilot, comparison mode, and a five-stage learning cycle.
 
 The application works fully without an AI key in a clearly labelled **offline Demo Mode**. No account or database is required.
 
@@ -10,13 +10,12 @@ The application works fully without an AI key in a clearly labelled **offline De
 
 ## Quick start
 
-Requirements: **Node.js 22.12+, 24.x, or 26+** (tested on Node 26) and npm. Run these commands from the directory with `.env`, `package.json`, and `server/`. The nested `SimuVerse-AI-Codebase/simuverse-ai` source copy is kept compatible, but run the commands in the outer application directory to use its existing `.env`.
+Requirements: **Node.js 18+** (developed and tested on Node 26) and npm.
 
 ```bash
-npm ci
-# Only if .env does not already exist: cp .env.example .env
-# For Live AI, enter your TokenRouter credential as OPENAI_API_KEY in .env.
-npm run dev               # API on :3000 + Vite frontend on http://localhost:5173
+npm install
+cp .env.example .env      # optional: add GEMINI_API_KEY for Live AI mode
+npm run dev               # API on :8787 + Vite frontend on http://localhost:5173
 ```
 
 Open **http://localhost:5173**.
@@ -25,7 +24,7 @@ For a production-style run that serves the built frontend and API from one port:
 
 ```bash
 npm run build
-npm start                 # http://localhost:3000
+npm start                 # http://localhost:8787
 ```
 
 Other scripts:
@@ -35,9 +34,9 @@ Other scripts:
 | `npm run dev:web` | Vite frontend only (API calls fall back to in-browser Demo Mode if the API is not running) |
 | `npm run dev:server` | Express API only (`tsx watch server/index.ts`) |
 | `npm run typecheck` | Strict TypeScript check, no emit |
-| `npm test` | Vitest unit and integration tests |
+| `npm test` | Vitest simulation, AI and notebook tests |
 | `npm run test:watch` | Vitest watch mode |
-| `npm run preview` | Vite preview of `dist/`, proxies `/api` when the API server is running |
+| `npm run preview` | Vite static preview of `dist/` |
 
 ---
 
@@ -47,21 +46,11 @@ See `.env.example`. Copy it to `.env`; never commit `.env`.
 
 | Variable | Purpose |
 |---|---|
-| `AI_PROVIDER`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, `AI_MODEL_NAME` | `tokenrouter`, `https://api.tokenrouter.com/v1`, and `deepseek/deepseek-v4.1-flash-1214-free`; the optional model name alias must match. Requests follow no redirects. |
-| `OPENAI_API_KEY` | Server-only TokenRouter credential. Leave blank for deterministic Demo Mode. |
-| `AI_FREE_ONLY`, `AI_ALLOW_PAID_MODELS`, `AI_FALLBACK_ENABLED` | Must be `true`, `false`, and `false`; the server refuses a different provider or model. |
-| `AI_TEMPERATURE`, `AI_TOP_P` | Sampling controls. If the provider explicitly rejects an optional parameter, a permitted retry omits optional sampling and usage fields for the process lifetime. |
-| `AI_MAX_OUTPUT_TOKENS`, `AI_MAX_CONTEXT_TOKENS` | Output ceiling and combined context budget, checked conservatively by estimated input size. |
-| `AI_STREAM`, `AI_INCLUDE_USAGE` | Use upstream streaming and request usage when supported. Browser-facing Copilot streaming uses server-sent events; Studio validates complete JSON before displaying a proposal. Usage counts are diagnostic only. |
-| `AI_TIMEOUT_MS`, `AI_MAX_RETRIES`, `AI_RETRY_DELAY_MS`, `AI_EXPONENTIAL_BACKOFF` | One deadline across queueing, retries and the response body; retries respect `Retry-After` and never replay output already received. |
-| `AI_MAX_CONCURRENT_REQUESTS` | In-process upstream concurrency with a bounded FIFO queue; identical concurrent requests from the same IP are rejected. |
-| `RATE_LIMIT_ENABLED`, `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX_REQUESTS` | In-process per-IP limits. Forwarded addresses are ignored by default. |
-| `TRUST_PROXY_IPS` | Optional comma-separated exact immediate proxy IPs. Set only when the backend is isolated and that proxy overwrites `X-Forwarded-For` with the verified client IP. |
-| `AI_MEMORY_ENABLED`, `AI_MAX_HISTORY_MESSAGES`, `AI_SYSTEM_PROMPT` | Keep recent complete Copilot turns within the budget, scoped in the browser to the current experiment context. The server does not persist chats. The configured prompt is additional guidance; feature-specific rules take precedence. |
-| `NODE_ENV`, `HOST`, `PORT`, `CORS_ORIGIN` | Runtime mode, bind host, API port and comma-separated exact allowed browser origins. Vite proxies to that API host and port. |
-| `LOG_LEVEL`, `DEBUG`, `LOG_API_KEYS`, `LOG_USER_MESSAGES` | Diagnostic verbosity; sensitive logging flags must be `false`. No raw provider errors, credentials or prompts are logged. |
+| `PORT` | API server port (default `8787`). Vite proxies `/api` to it in development. |
+| `GEMINI_API_KEY` | Server-only Gemini API key. Leave empty for offline Demo Mode. Never exposed to the frontend. |
+| `GEMINI_MODEL` | Gemini model identifier used for generation, Copilot and image analysis. Set this to a current structured-output-capable model available to your key. Example placeholder: `gemini-2.5-flash`. |
 
-`/api/status` reports app configuration, not the result of an upstream probe. A provider error is shown to the user; it does not switch models. Demo Mode runs without a key and can run locally when the API server itself cannot be reached. See TokenRouter’s [setup documentation](https://www.tokenrouter.com/docs/openclaw-setup/), [free model listing](https://www.tokenrouter.com/models/deepseek/deepseek-v4.1-flash-1214-free/) and [rate limits](https://www.tokenrouter.com/docs/rate-limits-concurrency/).
+If `GEMINI_API_KEY` is empty, `/api/status` reports `mode: "demo"` and the UI labels Demo Mode in the navigation bar, Studio proposal, every Copilot reply and the footer. If a key is configured but Gemini fails or returns unusable JSON, the server falls back to a labelled Demo Mode result with a warning; it never presents a fallback as a live model answer.
 
 ---
 
@@ -70,10 +59,10 @@ See `.env.example`. Copy it to `.env`; never commit `.env`.
 ### Pages
 
 - **Landing** (`/`) — hero with a working miniature pendulum simulation, subject categories with honest availability counts, prompt-to-experiment pipeline, learning-cycle explanation, comparison band, feature overview, CTAs. No fabricated testimonials, user counts or performance statistics.
-- **AI Simulation Studio** (`/studio`) — prompt field, six example prompts, subject guidance, difficulty, optional local textbook image preview, example prompts, loading/error/retry states, proposal panel, recent generations (localStorage), clear Live AI vs Demo Mode indicators, a text-description path for textbook diagrams.
+- **AI Simulation Studio** (`/studio`) — prompt field, six example prompts, subject guidance, difficulty, optional textbook image upload with preview and validation, example prompts, loading/error/retry states, proposal panel, recent generations (localStorage), clear Live AI vs Demo Mode indicators, image-analysis confirmation and correction flow.
 - **Interactive Laboratory** (`/lab/:simulationId`) — three-panel desktop workspace: controls, simulation, Copilot; collapsible side panels and stacked mobile layout; presets, sliders, numeric inputs with units and descriptions, reset; Canvas stage with play/pause, restart, speed, fullscreen; live measurement cards; Recharts graphs; K-means step mode; save dialog; five-stage learning cycle below the workspace.
 - **Simulation Library** (`/library`) — search, category tabs (Physics, Mathematics, AI, Computer Science, Chemistry), difficulty filter, computed preview per card. Only implemented simulations are labelled available; Computer Science and Chemistry show an honest roadmap empty state.
-- **My Experiments** (`/experiments`) — saved configurations in localStorage; open, rename, duplicate, delete, search; export JSON and CSV.
+- **My Experiments** (`/experiments`) — [Smart Lab Notebook](NOTEBOOK.md) with autosaved learning progress, historical results, A/B restoration, Copilot reflection and PDF/JSON/CSV exports.
 - **Comparison Mode** (`/compare/:simulationId`) — two independent parameter panels, synchronised play/pause/restart/speed, side-by-side Canvas, measurements and charts, and a deterministic summary grounded in the two computed runs.
 - **Competition Demo** (`/demo`) — three launchable demos, a guided tour bar that carries judges from one demo to the next, architecture diagram, suggested 3-minute presentation flow.
 - **About** (`/about`) — principles, Live AI vs Demo Mode, source map, accuracy table, numerical methods, automated test coverage, reference checks, security/privacy choices and known limitations.
@@ -97,7 +86,7 @@ All simulations support comparison mode.
 
 - **Experiment generation** — natural language → one validated configuration. The model can only choose ids from the registry; unknown ids become `unsupported`. Parameters are coerced and range-checked; invalid values are repaired with visible caveats, never silently retained.
 - **AI Copilot** — eight quick actions plus free text: explain experiment, explain mathematics, predict a change, interpret the graph, suggest an experiment, conceptual quiz, misconceptions, real-world applications. The prompt includes simulation id, assumptions, overview, objectives, formulas, current parameters, computed measurements, engine summary and graph descriptions. The model is instructed to cite only supplied measurements and to state uncertainty. Each reply shows whether it was Live AI or offline demo guidance; replies are marked stale if parameters change afterwards.
-- **Textbook diagram workflow** — preview the image locally and enter its labels, equations or description in the Studio. The free model is text-only; `/api/analyze-image` returns `415 IMAGE_UNSUPPORTED` and no image is sent upstream.
+- **Textbook image analysis** (Live AI only) — PNG/JPEG/WebP/GIF up to 4 MB. Identifies concept, extracts visible mathematical information, proposes a validated configuration with confidence and caveats. The user must review, optionally correct via a re-analysis note, then confirm before launch. Images are sent in memory only and never stored or logged.
 - **Offline Demo Mode** — deterministic keyword/numeric planner and locally authored, measurement-grounded Copilot. No network or API key required. Does not fabricate live AI claims.
 
 ### Educational features
@@ -118,11 +107,10 @@ All simulations support comparison mode.
 ├─ vite.config.ts / vitest.config.ts / tsconfig.json
 ├─ .env.example
 ├─ server/
-│  ├─ index.ts              Server entry point
-│  ├─ config.ts             Startup validation and free-model allowlist
-│  ├─ app.ts                Express routes, validation, CORS, limits and static serving
-│  ├─ tokenrouter.ts        Server-only OpenAI-compatible client and queue
-│  └─ prompts.ts            Registry guide and task prompts
+│  ├─ index.ts              Express API, status, generation, Copilot, image analysis,
+│  │                        rate limiting, validation, static serving, error handling
+│  ├─ gemini.ts             Server-only Gemini REST client, JSON parsing, reply schema
+│  └─ prompts.ts            Registry guide and structured prompts for each AI task
 ├─ src/
 │  ├─ main.tsx / App.tsx / index.css
 │  ├─ pages/                Landing, Studio, Lab, Compare, Library,
@@ -152,7 +140,7 @@ All simulations support comparison mode.
 │     ├─ functionExplorer/  parser.ts + engine.ts + meta.ts
 │     ├─ gradientDescent/   engine.ts + meta.ts
 │     └─ kmeansClustering/  engine.ts + meta.ts
-└─ tests/                   Vitest simulation, browser transport and API tests
+└─ tests/                   9 Vitest files, 62 tests
 ```
 
 ### Separation of concerns
@@ -161,7 +149,7 @@ All simulations support comparison mode.
 - **Renderers** only draw an engine result at a given simulation time. They never compute scientific measurements.
 - **Metadata** (`meta.ts`) defines controls, presets, units, objectives, assumptions, formulas, misconceptions, real-world links, prediction question and challenge. The registry builds a Zod schema from the same parameter specs used by the UI and the server.
 - **AI** never computes a measurement. It receives computed values as context, or proposes a configuration that is validated before use.
-- **The server** owns secrets, rate limiting, request limits and TokenRouter calls. The browser bundle contains no API key.
+- **The server** owns secrets, rate limiting, request limits and Gemini calls. The browser bundle contains no API key.
 
 ---
 
@@ -169,7 +157,7 @@ All simulations support comparison mode.
 
 1. **Browser** sends `POST /api/generate` with prompt, optional subject and difficulty.
 2. **Server** picks Live AI or Demo Mode:
-   - *Live AI*: sends the request and the full simulation registry guide (ids, descriptions, parameter keys/ranges/units/options/defaults) to TokenRouter with a JSON-only instruction; no provider-specific response format is required.
+   - *Live AI*: sends the request and the full simulation registry guide (ids, descriptions, parameter keys/ranges/units/options/defaults) to Gemini with a strict JSON contract and `responseMimeType: application/json`.
    - *Demo Mode*: deterministic keyword/numeric matcher; only registry ids are possible.
 3. **Response validation**: model output is parsed as JSON (code fences tolerated), validated by `aiDraftSchema` (Zod), and passed through `finalizeAiDraft`.
 4. **Registry guard**: a supported response must name a real simulation id. An unknown or unsupported request becomes `unsupported` with honest explanation and up to three related implemented labs — never a silent substitution.
@@ -178,10 +166,10 @@ All simulations support comparison mode.
 7. **Laboratory**: the deterministic engine computes the run; the user can change any parameter.
 
 The **Copilot** endpoint computes the run on the server from validated parameters, then:
-- Live AI: sends verified experiment context and (if enabled) bounded recent turns to TokenRouter. Markdown streams as it arrives; optional follow-up and uncertainty metadata is validated separately.
+- Live AI: sends only the resulting measurements, summary, formulas, assumptions and parameters to Gemini with a grounded-explanation system instruction; validates reply JSON (`answer`, `followUpQuestions`, `uncertainty`).
 - Demo Mode: uses `demoCopilot`, which quotes only supplied measurements and, for predictions, compares the current run with a default run computed by the engine.
 
-If the free provider fails, the server reports a safe error code. An interrupted Copilot stream keeps any text that already reached the browser.
+If Gemini fails on generation or Copilot, the server returns the Demo Mode result plus a warning and `mode: "demo"`.
 
 ---
 
@@ -254,7 +242,7 @@ Assumptions are also shown inside the product (Copilot context, learning content
 
 ## Automated tests
 
-Run `npm test` for simulation, startup, transport and Express HTTP coverage.
+`npm test` runs the simulation, AI and notebook suites.
 
 - `tests/pendulum.test.ts` — small-angle and elliptic periods, amplitude correction, energy conservation, damping, √(L/g) scaling, invalid inputs.
 - `tests/waves.test.ts` — λ = v/f, phasor amplitudes at 0°/90°/180°, classification, sample-by-sample superposition, beats, unequal-amplitude destructive interference, invalid inputs.
@@ -270,11 +258,11 @@ Run `npm test` for simulation, startup, transport and Express HTTP coverage.
 
 ## Security and privacy
 
-- API keys exist only in server environment variables; the frontend never imports them and never calls TokenRouter directly.
-- AI JSON request bodies are limited to 768 KB. CORS, queue and per-IP request limits protect the server; unauthenticated public deployment requires additional access controls.
+- API keys exist only in server environment variables; the frontend never imports them and never calls Gemini directly.
+- Request bodies limited to 8 MB; images to 4 MB and four MIME types; AI endpoints rate-limited per IP (60 requests / 10 minutes in this prototype).
 - AI output is untrusted data: JSON parsed, Zod-validated, registry-checked; never executed.
 - User functions pass through the whitelist parser; no `eval` or `Function`; KaTeX runs with `trust: false`; no unsafe raw HTML rendering of user or model text.
-- Textbook image previews are local only; image bytes never leave the browser.
+- Uploaded images are processed in memory only, never written to disk, localStorage or logs.
 - Saved experiments and recent generations live in `localStorage` in the user’s browser. No account, database or analytics.
 - Server error logs omit prompts, API keys and image bytes.
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; `x-powered-by` disabled.
@@ -333,15 +321,15 @@ Point out:
 - K-means step mode (previous/next frame, frame counter, exit).
 - Live measurement cards and Recharts line charts with legends, tooltips, reference markers and outlier clipping.
 - Deterministic comparison summaries for every laboratory.
-- AI Studio with prompt, subject, difficulty, example prompts, local image preview, loading/error/retry, proposal panel, recent generations.
-- Typed description of textbook diagrams with the same validated proposal and confirm-to-launch workflow.
+- AI Studio with prompt, subject, difficulty, example prompts, image upload validation and preview, loading/error/retry, proposal panel, recent generations.
+- Image-analysis confirmation with extracted concept/information/confidence/caveats, optional correction and re-analysis, confirm-to-launch.
 - Copilot quick actions, free-text input, follow-ups, retry, stale-context warning, uncertainty notes, per-reply mode badge, clear conversation.
 - Learning cycle with five stages, prediction lock, actual measurements, comparison, explanation, formulas, challenge, misconception and reflection.
 - My Experiments with rename, duplicate, delete, reopen, JSON/CSV export.
 - Guided competition demo tour and Demo page.
 - Offline Demo Mode everywhere; clear mode labelling.
-- Server: rate limit, body limits, validation, secure headers, static serving, safe errors and no provider fallback.
-- Automated checks: `npm test`, `npm run typecheck`, `npm run build`, and `npm audit`.
+- Server: rate limit, body limits, validation, secure headers, static serving, error handling, AI fallback.
+- Automated tests, strict TypeScript checks and a production build command.
 
 ## Known limitations
 
@@ -352,20 +340,20 @@ Point out:
 - Wave interference covers two co-propagating travelling waves in one non-dispersive medium; standing waves in a cavity and 2D diffraction are not simulated.
 - Function Explorer differentiates numerically and may be inaccurate at genuine singularities. The custom parser requires explicit multiplication in the editor (the offline planner normalises forms such as `4x` before validating).
 - Matrix lab is limited to real 2×2 matrices; complex eigenvectors are not drawn as real directions.
-- Live AI depends on a configured TokenRouter key, free-model availability and free-tier quotas. No paid model or provider fallback is configured.
+- Live AI and image analysis depend on a configured Gemini key/model and provider availability. In a build environment without a key, only Demo Mode can be exercised live; the live request and validation paths are implemented server-side and fall back to labelled Demo Mode on failure.
 - Saved experiments live in this browser’s localStorage only; no sync across devices.
 - Accessibility features (labels, keyboard range inputs, focus styles, reduced motion, shape + colour encodings) are implemented but have not been formally audited with assistive-technology users.
-- Recharts, KaTeX and animation libraries account for much of the JavaScript payload.
-- The selected model does not support direct image analysis. For multiple API instances, use a shared rate limit and authentication at the gateway; in-process limits are not distributed.
+- The production JS bundle is a single ~1.4 MB chunk (≈ 409 KB gzipped) because Recharts, KaTeX and framer-motion are included; route-level code splitting is a straightforward future optimisation.
+- The uploaded-image and live Copilot interfaces are implemented but not exercised against a live provider in the offline test environment.
 
 ---
 
 ## Deployment notes
 
-1. Configure the server `.env`, including the TokenRouter credential and production `CORS_ORIGIN`.
+1. Set environment variables on the server (`PORT`, `GEMINI_API_KEY`, `GEMINI_MODEL`).
 2. `npm ci && npm run build`.
-3. `npm start` — Express serves `dist/` and `/api` on the configured port. Place it behind HTTPS and an authenticated reverse proxy for public deployments. Disable SSE buffering and allow at least `AI_TIMEOUT_MS` for upstream requests.
-4. For static-only hosting of the frontend, the browser falls back to in-browser Demo Mode when `/api` is unavailable, but Live AI requires the Node server.
+3. `npm start` — Express serves `dist/` and `/api` on the configured port. Place it behind HTTPS and a reverse proxy for public deployments.
+4. For static-only hosting of the frontend, the browser falls back to in-browser Demo Mode when `/api` is unavailable, but Live AI and image analysis require the Node server.
 5. Local storage is per-browser; clearing site data removes saved experiments.
 
-Built with React 18, TypeScript, Tailwind CSS, HTML Canvas, Recharts, KaTeX, Lucide icons, Framer Motion, Zod, Express, Vite and Vitest. TokenRouter is optional and configured entirely server-side.
+Built with React 18, TypeScript, Tailwind CSS, HTML Canvas, Recharts, KaTeX, Lucide icons, Framer Motion, Zod, Express, Vite and Vitest. Gemini is optional and configured entirely server-side.
